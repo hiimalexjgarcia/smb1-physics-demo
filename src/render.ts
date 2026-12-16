@@ -1,7 +1,5 @@
 import { Direction, getPlayerPixelX, getPlayerPixelY, type PlayerState } from './smbPhysics';
 import {
-  CAMERA_FOLLOW_X_FACTOR,
-  CAMERA_LERP,
   GROUND_EXTENT_X,
   GROUND_TILE_WIDTH,
   GROUND_Y,
@@ -28,14 +26,12 @@ interface PlayerSpriteView {
   runHighlight: boolean;
 }
 
-export function updateCamera(cameraX: number, playerPx: number, canvasWidth: number): number {
-  const targetCam = playerPx - canvasWidth * CAMERA_FOLLOW_X_FACTOR;
-  let next = cameraX + (targetCam - cameraX) * CAMERA_LERP;
-  if (next < 0) next = 0;
-  return next;
-}
-
-export function render(ctx: CanvasRenderingContext2D, view: RenderView, canvasWidth: number, canvasHeight: number): void {
+export function render(
+  ctx: CanvasRenderingContext2D,
+  view: RenderView,
+  canvasWidth: number,
+  canvasHeight: number,
+): void {
   const { player, cameraX, blinking, idleLooking, runHighlight } = view;
   const px = getPlayerPixelX(player);
   const py = getPlayerPixelY(player);

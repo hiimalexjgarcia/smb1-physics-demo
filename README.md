@@ -63,12 +63,14 @@ Tests use Node's built-in `node:test` runner. `esbuild` bundles the TypeScript t
 ├─ package.json               # Scripts and dev dependencies (Vite, TypeScript, esbuild)
 ├─ tsconfig.json
 ├─ src/
-│  ├─ main.ts                 # Thin app bootstrap and fixed-step frame loop
+│  ├─ main.ts                 # Browser entrypoint
+│  ├─ app.ts                  # App/bootstrap wiring and fixed-step frame loop
 │  ├─ config.ts               # Shared canvas/world/timing/view constants
 │  ├─ controls.ts             # Normalized Buttons type and control-name helpers
 │  ├─ input.ts                # Keyboard/touch input handling and input-state snapshots
 │  ├─ idleBehavior.ts         # Idle look/blink/attention-hop state machine
 │  ├─ simulation.ts           # One-step simulation and collision ordering
+│  ├─ camera.ts               # Demo camera follow state/update
 │  ├─ byteMath.ts             # Shared 6502-style byte/carry helpers
 │  ├─ world.ts                # Demo platforms and platform-collision resolution
 │  ├─ render.ts               # Canvas rendering (world, player sprite, HUD)
@@ -112,8 +114,8 @@ Background on the analyzed artifact (`smb_prg_8000.bin` headerless PRG, 6502 at 
 
 ## Development notes
 
-- **Demo/app structure:** `main.ts` only wires modules and runs the fixed-step loop. Simulation order lives in `src/simulation.ts`, idle/presentation behavior in `src/idleBehavior.ts`, input types in `src/controls.ts`, and byte arithmetic in `src/byteMath.ts`. Rendering is split into small drawing helpers and driven by explicit view state.
-- **Physics core:** `smbPhysics.ts` keeps SMB-correlated routine structure and naming. Landing cleanup is shared by ground and platform collisions via `landPlayerAt`, and jump tiers are explicitly clamped to the land-only range. The unused `upMode` gravity branch was removed.
+- **Demo/app structure:** `main.ts` is the browser entrypoint and delegates to `src/app.ts`, which owns DOM wiring and the fixed-step loop. Simulation order lives in `src/simulation.ts`, camera follow in `src/camera.ts`, idle/presentation behavior in `src/idleBehavior.ts`, input types in `src/controls.ts`, and byte arithmetic in `src/byteMath.ts`. Rendering is split into small drawing helpers and driven by explicit view state.
+- **Physics core:** `smbPhysics.ts` keeps SMB-correlated routine structure and naming, with table-driven jump/horizontal profiles and small internal helpers for state transitions. Landing cleanup is shared by ground and platform collisions via `landPlayerAt`, and jump tiers are explicitly clamped to the land-only range.
 - **Responsive canvas:** the game renders to a 512×480 buffer and scales to fit smaller screens while preserving aspect ratio (pixelated). On-screen touch controls appear only on touch-capable devices and support mobile play.
 - **Input focus handling:** keyboard and touch state are cleared when the window loses focus or the document becomes hidden, preventing stuck inputs after tab/app switches.
 
